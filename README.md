@@ -11,7 +11,8 @@ A collection of user-level skills for AI coding agents (Claude Code, OpenCode, C
 | **ci-ssh** | SSH connection details and utilities for CI machines. |
 | **claude-review** | Multi-round code review with optional review army of specialist sub-agents. |
 | **codex-review** | Multi-round code review loop between Claude and OpenAI Codex. |
-| **genimg** | Generate or edit images via OpenAI-compatible APIs. Text-to-image and image-to-image. |
+| **ec2-forensics** | Evidence-tagged access/change timeline for an EC2 instance — creator, authorized SSH keys, login history, and raw journal carving (裸盘雕取) via SSM. |
+| **genimg** | Generate or edit images — locally via MFlux + FLUX.1-schnell (Apple Silicon, offline) or via OpenAI-compatible / Gemini APIs. |
 | **jenkins** | Manage Jenkins CI servers via the Groovy Script Console API. |
 | **lark-share** | Send knowledge-sharing cards to a Lark group via webhook. |
 | **mkwt** | Create a new git worktree with a branch from the repo's default branch. |

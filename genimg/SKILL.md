@@ -1,21 +1,64 @@
 ---
 name: genimg
-description: Generate or edit images using OpenAI-compatible image generation APIs or Google Gemini. Supports text-to-image (文生图) and image-to-image (图生图). Trigger when the user says /genimg, or mentions 文生图, 图生图, AI生图, 画图, generate image, image generation, or wants to create/transform images via API. Works with any provider (火山引擎, OpenAI, Google Gemini, etc.).
+description: Generate or edit images. Two backends — (1) local/offline/free via MFlux CLI + FLUX.1-schnell on Apple Silicon (no API key), (2) OpenAI-compatible image generation APIs or Google Gemini. Supports text-to-image (文生图) and image-to-image (图生图). Trigger when the user says /genimg, or mentions 文生图, 图生图, AI生图, 画图, 本地生图, 本地画图, mflux, FLUX, schnell, generate image, image generation, or wants to create/transform images.
 ---
 
 # genimg — Image Generation
 
-Text-to-image and image-to-image via OpenAI-compatible APIs or Google Gemini.
+Text-to-image and image-to-image, either **locally** (MFlux + FLUX.1-schnell, free/offline) or via **API** (OpenAI-compatible or Google Gemini).
+
+## Pick a backend
+
+| Need | Backend |
+|---|---|
+| No API key / offline / free / private / "本地生图" / "mflux" / "FLUX" | **Local MFlux** (see below) |
+| Chinese text in image, best quality, or user explicitly wants Gemini/Volcengine/OpenAI | **API** (`scripts/generate.py`, needs `~/.genimg/config.json`) |
+| `~/.genimg/config.json` missing | **Local MFlux** (works out of the box) |
+
+
 
 ## Usage
 
 ```
 /genimg <prompt>                     # text-to-image
 /genimg <image_path> <prompt>        # image-to-image
-/genimg init                         # interactive setup wizard
+/genimg init                         # interactive setup wizard (API backend)
 ```
 
-## Setup
+## Local backend — MFlux + FLUX.1-schnell (Apple Silicon)
+
+Installed on this machine: `mflux` v0.25.0 (`uv tool`, binaries in `~/.local/bin/`), and the weights
+`mflux-community/flux-1-schnell-mflux-q4` are already downloaded in the Hugging Face cache
+(`~/.cache/huggingface/hub/models--mflux-community--flux-1-schnell-mflux-q4`). Apache 2.0.
+
+Text-to-image:
+
+```bash
+mflux-generate --model schnell -q 4 \
+  --prompt "<prompt>" \
+  --output "<output_path>"
+```
+
+Image-to-image (`--image` takes a path plus optional strength 0–1, default 0.4):
+
+```bash
+mflux-generate --model schnell -q 4 \
+  --image "<input_image>" 0.6 \
+  --prompt "<prompt>" \
+  --output "<output_path>"
+```
+
+Options and facts (verified):
+
+- **Always pass `-q 4`.** It maps to the cached `flux-1-schnell-mflux-q4` repo. Without `-q`, mflux auto-picks a quant level from Mac RAM and may try to download another repo.
+- Defaults: `1024x1024`, 4 steps. `--steps 2` also works and is faster; `--width`/`--height` for custom size (multiples of 16), `--seed N` for reproducibility.
+- Speed/memory on this Mac: 512×512 @ 2 steps ≈ 3 s, peak ~10.5 GB; 1024×1024 @ 4 steps ≈ 14 s, peak ~19 GB. Use `--low-ram` or `--vae-tiling` if memory is tight.
+- FLUX.1-schnell has no guidance embedder, so `--guidance` is a no-op.
+- **Must run outside the Bash sandbox** (call Bash with `dangerouslyDisableSandbox: true`). Inside the sandbox MLX fails with `ImportError: [metal::load_device] No Metal device available`.
+- Only flux-1-schnell q4 is cached. Other `mflux-generate-*` families (flux2, qwen-image, z-image, fibo, …) exist in the CLI but will download multi-GB weights on first use.
+- oMLX (`~/.omlx`) **cannot** run image models — it's an LLM/VLM/embedding server only. Do not try to serve FLUX there.
+
+## Setup (API backend)
 
 If `~/.genimg/config.json` doesn't exist, the script will print a friendly error with the expected format and suggest running `/genimg init`.
 
@@ -96,6 +139,7 @@ python3 <skill-path>/scripts/generate.py \
 
 ## Workflow
 
-1. Run `scripts/generate.py` with prompt and output path
-2. Pick a short descriptive filename (English, kebab-case)
-3. Show the result to the user with the Read tool
+1. Pick a short descriptive filename (English, kebab-case, `.png`)
+2. Local backend: run `mflux-generate` (outside sandbox); API backend: run `scripts/generate.py`
+3. Verify the command exited 0 and the output file exists
+4. Show the result to the user (Read tool; in Nemo/Lark use `nemo-send image <path>`)
