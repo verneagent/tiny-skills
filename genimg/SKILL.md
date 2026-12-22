@@ -55,7 +55,7 @@ Options and facts (verified):
 - Speed/memory on this Mac: 512×512 @ 2 steps ≈ 3 s, peak ~10.5 GB; 1024×1024 @ 4 steps ≈ 14 s, peak ~19 GB. Use `--low-ram` or `--vae-tiling` if memory is tight.
 - FLUX.1-schnell has no guidance embedder, so `--guidance` is a no-op.
 - **Must run outside the Bash sandbox** (call Bash with `dangerouslyDisableSandbox: true`). Inside the sandbox MLX fails with `ImportError: [metal::load_device] No Metal device available`.
-- Cached: `flux-1-schnell-mflux-q4` (fast path) **and** the bf16 `black-forest-labs/FLUX.1-schnell` (fetched once by `--lora` baking, ~24 GB+). Other `mflux-generate-*` families (flux2, qwen-image, z-image, fibo, …) exist in the CLI but will download multi-GB weights on first use.
+- Cached: `flux-1-schnell-mflux-q4` (fast path) **and** the bf16 `black-forest-labs/FLUX.1-schnell` (fetched once by `--lora` baking, ~24 GB+). `mflux-generate-flux2` with `darknight9121/FLUX.2-klein-base-9B-bucket-uncensored` is also cached (NSFW route: `nsfw-images` skill). Other `mflux-generate-*` families (qwen-image, z-image, fibo, …) exist in the CLI but will download multi-GB weights on first use.
 - oMLX (`~/.omlx`) **cannot** run image models — it's an LLM/VLM/embedding server only. Do not try to serve FLUX there.
 - **LoRA**: `--lora "org/repo:file.safetensors"` (collection format for multi-file repos) bakes the LoRA into bf16 then requantizes — first run minutes, ~32 GB peak, cached after. Verified recipes: `nsfw-images` skill.
 
