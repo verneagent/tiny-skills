@@ -57,21 +57,7 @@ Options and facts (verified):
 - **Must run outside the Bash sandbox** (call Bash with `dangerouslyDisableSandbox: true`). Inside the sandbox MLX fails with `ImportError: [metal::load_device] No Metal device available`.
 - Cached: `flux-1-schnell-mflux-q4` (fast path) **and** the bf16 `black-forest-labs/FLUX.1-schnell` (fetched once by `--lora` baking, ~24 GB+). Other `mflux-generate-*` families (flux2, qwen-image, z-image, fibo, …) exist in the CLI but will download multi-GB weights on first use.
 - oMLX (`~/.omlx`) **cannot** run image models — it's an LLM/VLM/embedding server only. Do not try to serve FLUX there.
-
-### NSFW / uncensored LoRA recipes (verified 2026-12-21)
-
-- **`--lora` changes the whole pipeline**: mflux skips the cached q4 repo, loads the full **bf16** FLUX.1-schnell, bakes the LoRA in, then quantizes. First run takes minutes; peak memory ~32 GB (vs ~19 GB plain q4). Everything is cached afterwards — later runs are fast.
-- **Multi-file repos**: pass the collection format `--lora "org/repo:file.safetensors"`.
-- **Pre-flight before trusting a repo name**: `scripts/check_lora.py <hf-url-or-local-path>` range-reads only the safetensors header (no big download) and prints an adapter-vs-full-model verdict. Exit 0 = adapter LoRA, exit 2 = not an adapter.
-- **Works**: `lustlyai/Flux_Lustly.ai_Uncensored_nsfw_v1:flux_lustly-ai_v1.safetensors` — 344 MB, diffusers `lora_A/lora_B` format, all 988 keys applied on schnell, repo ships schnell sample images.
-- **Dead end**: `mlgawd/nsfw_lora_schnell` — despite the name it is a *full* NF4 diffusers transformer (no vae/text_encoder components). Fails as `--lora` (0 layers applied → `ValueError`) and as `--model <repo>` (`FileNotFoundError` on `vae/`). Don't retry without assembling a full component dir by hand.
-
-```bash
-mflux-generate --model schnell -q 4 \
-  --lora "lustlyai/Flux_Lustly.ai_Uncensored_nsfw_v1:flux_lustly-ai_v1.safetensors" \
-  --prompt "<prompt>" \
-  --output "<output_path>"
-```
+- **LoRA**: `--lora "org/repo:file.safetensors"` (collection format for multi-file repos) bakes the LoRA into bf16 then requantizes — first run minutes, ~32 GB peak, cached after. Verified recipes: `nsfw-images` skill.
 
 ## Setup (API backend)
 
