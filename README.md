@@ -9,6 +9,7 @@ A collection of user-level skills for AI coding agents (Claude Code, OpenCode, C
 | **adhoc-skill** | Create, refine, or sync user-level skills. All edits in repo first, then sync to `~/.agents/skills/` and fan out. |
 | **agents-md** | Consolidate `AGENTS.md` as canonical source of truth, reduce `CLAUDE.md` to a redirect. |
 | **ci-ssh** | SSH connection details and utilities for CI machines. |
+| **douyin-explain** | Douyin video explainer — capture detail JSON + local whisper transcript via ego-browser, write an AI 解说. |
 | **claude-review** | Multi-round code review with optional review army of specialist sub-agents. |
 | **codex-review** | Multi-round code review loop between Claude and OpenAI Codex. |
 | **ec2-forensics** | Evidence-tagged access/change timeline for an EC2 instance — creator, authorized SSH keys, login history, and raw journal carving (裸盘雕取) via SSM. |
